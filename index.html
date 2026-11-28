@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Doubloon — Пиратские Питомцы</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="cabin-bg"></div>
+
+<div id="app">
+  <header>
+    <h1>DOUBLOON</h1>
+    <small>⚓ Пиратские питомцы ⚓</small>
+  </header>
+
+  <div class="top-bar">
+    <span>💰 <span id="coinCount">0</span></span>
+    <span>🏝️ <span id="islandCount">1</span></span>
+    <span>🐾 <span id="petCount">1</span></span>
+  </div>
+
+  <div class="quest-banner" id="questBanner">
+    <div class="q-title">📜 ПЕРВЫЙ КВЕСТ</div>
+    <div class="q-step" id="questStep">Покорми своего питомца</div>
+    <div class="q-progress"><div class="q-progress-fill" id="questProgress"></div></div>
+  </div>
+
+  <div class="pet-tabs" id="petTabs"></div>
+
+  <div class="stage-wrap">
+    <div id="petSprite">🦜</div>
+    <div id="petName">Безымянный</div>
+    <div id="petStage">Стадия: Малыш</div>
+    <div id="petStory"></div>
+    <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat hunger"><div class="label">🍖 Сытость</div><div class="bar"><div class="bar-fill" id="barHunger"></div></div><div class="value" id="valHunger">100%</div></div>
+    <div class="stat clean"><div class="label">🧼 Чистота</div><div class="bar"><div class="bar-fill" id="barClean"></div></div><div class="value" id="valClean">100%</div></div>
+    <div class="stat fun"><div class="label">⚓ Настроение</div><div class="bar"><div class="bar-fill" id="barFun"></div></div><div class="value" id="valFun">100%</div></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="btnFeed"><span class="emoji">🍖</span>Кормить</button>
+    <button class="btn" id="btnWash"><span class="emoji">🧼</span>Мыть</button>
+    <button class="btn" id="btnPlay"><span class="emoji">⚓</span>Играть</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab" id="tabCollection"><span class="e">📜</span>Коллекция</button>
+    <button class="tab" id="tabIslands"><span class="e">🗺️</span>Карта</button>
+    <button class="tab" id="tabCoop"><span class="e">🤝</span>Кооп</button>
+    <button class="tab" id="tabTrade"><span class="e">🎁</span>Бонус<span class="badge" id="bonusBadge" style="display:none">!</span></button>
+  </div>
+</div>
+
+<!-- Модальные окна -->
+<div class="panel" id="panelCollection">
+  <div class="panel-inner">
+    <h2>📜 Коллекция</h2>
+    <div class="hint">Все виды питомцев, которых ты открыл.</div>
+    <div class="collection-grid" id="collectionGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div>
+    <button class="close-btn" data-close="panelCollection">Закрыть</button>
+  </div>
+</div>
+
+<div class="panel" id="panelIslands">
+  <div class="panel-inner" style="max-width: 460px;">
+    <h2>🗺️ Карта Сокровищ</h2>
+    <div class="map-container" id="mapContainer">
+      <svg class="map-route" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path d="M 20 80 Q 40 60 50 50 T 80 20" />
+        <path d="M 50 50 Q 70 70 90 80" />
+      </svg>
+    </div>
+    <div class="island-list" id="islandList"></div>
+    <button class="close-btn" data-close="panelIslands">Закрыть карту</button>
+  </div>
+</div>
+
+<div class="panel" id="panelCoop">
+  <div class="panel-inner">
+    <h2>🤝 Кооп-выращивание</h2>
+    <div class="hint">Создай кооп-питомца и отправь код другу. Друг вводит код — и вы растите одного питомца вместе.</div>
+    <div class="coop-card" id="coopActiveCard" style="display:none; background:rgba(255,255,255,0.4); border:2px dashed var(--wood); border-radius:8px; padding:10px; margin-bottom:8px;">
+      <h3 style="margin:0 0 4px;font-size:14px;color:var(--wood-dark)">🐾 Активный кооп-питомец</h3>
+      <div id="coopInfo"></div>
+      <div class="row" style="margin-top:6px">
+        <button class="mini-btn" id="btnCoopFeed">🍖 Покормить</button>
+        <button class="mini-btn" id="btnCoopPlay">⚓ Поиграть</button>
+      </div>
+    </div>
+    <div class="trade-row">
+      <button class="mini-btn" id="btnCreateCoop" style="width:100%">Создать кооп-сессию</button>
+    </div>
+    <div class="code-box" id="coopCode">— — —</div>
+    <div class="trade-row">
+      <input id="coopInput" placeholder="Введи код друга" maxlength="200" />
+      <button class="mini-btn" id="btnJoinCoop">Войти</button>
+    </div>
+    <div class="trade-row">
+      <button class="mini-btn" id="btnSyncCoop" style="width:100%">🔄 Обновить прогресс</button>
+    </div>
+    <button class="close-btn" data-close="panelCoop">Закрыть</button>
+  </div>
+</div>
+
+<div class="panel" id="panelTrade">
+  <div class="panel-inner">
+    <h2>🎁 Дублон дня</h2>
+    <div class="hint">Заходи каждый день — получай бесплатный дублон и шанс на редкого питомца.</div>
+    <div style="text-align:center;font-size:60px;margin:8px 0;filter:drop-shadow(0 5px 5px rgba(0,0,0,0.3))">🪙</div>
+    <button class="mini-btn" id="btnClaimDaily" style="width:100%">Забрать бонус</button>
+    <div id="dailyStatus" class="hint" style="text-align:center;margin-top:6px"></div>
+
+    <h3 style="font-size:13px;color:var(--wood);margin-top:14px;border-top:1px dashed var(--wood-light);padding-top:10px">🔄 Обмен питомцами</h3>
+    <div class="hint">Выбери питомца в верхней панели и сгенерируй код.</div>
+    <div class="trade-row">
+      <button class="mini-btn" id="btnGenCode" style="width:100%">Создать код питомца</button>
+    </div>
+    <div class="code-box" id="codeOutput">— — —</div>
+    <div class="trade-row">
+      <input id="codeInput" placeholder="Введи код друга" maxlength="500" />
+      <button class="mini-btn" id="btnRedeem">Получить</button>
+    </div>
+    <button class="close-btn" data-close="panelTrade">Закрыть</button>
+  </div>
+</div>
+
+<div class="onboard" id="onboard">
+  <div class="onboard-card">
+    <div class="big-pet" id="onboardPet">🦜</div>
+    <h2>Йо-хо-хо, капитан!</h2>
+    <p>Твой пиратский питомец <b id="onboardName">Попугайчик</b> только что вылупился и ждёт тебя!</p>
+    <div class="surprise-pet" id="onboardSurprise">🎁 Стартовый подарок: 50 дублонов</div>
+    <p style="font-size:12px;opacity:0.8">Покорми его, отправь на остров и собери коллекцию редких питомцев. Вперёд, за сокровищами!</p>
+    <button class="mini-btn" id="btnStartAdventure" style="width:100%;padding:14px;font-size:15px">⚓ Начать приключение</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
